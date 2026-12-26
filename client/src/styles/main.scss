@@ -1,0 +1,62 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-VariableFont_wdth,wght.ttf') format('truetype');
+  font-weight: 100 900; // диапазон насыщенности для вариативного шрифта
+  font-style: normal;
+  font-display: swap;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+span,
+p {
+  font-family: 'Roboto', sans-serif;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  // Перекрываем фон внутренней тенью нужного цвета
+  -webkit-box-shadow: 0 0 0 1000px #1e1e1e inset !important;
+  // Задаем цвет текста при автозаполнении
+  -webkit-text-fill-color: #ffffff !important;
+  // Цвет курсора
+  caret-color: #ffffff;
+}
+
+.fs {
+  width: 100vw;
+  height: 100vh;
+}
+
+.cc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.fc {
+  width: fit-content;
+  height: fit-content;
+}
+
+.full {
+  width: 100%;
+  height: 100%;
+}
