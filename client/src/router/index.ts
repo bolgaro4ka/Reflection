@@ -5,7 +5,7 @@ const router = createRouter({
   history: createMemoryHistory(),
   routes: [
     { path: '/', component: LockScreen},
-    { path: '/desktop', component: import('@/pages/Desktop/Desktop.vue')}
+    { path: '/desktop', component: () => import('@/pages/Desktop/Desktop.vue')}
   ],
 })
 

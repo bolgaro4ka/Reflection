@@ -1,231 +1,123 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import AppIcon from '@/components/common/AppIcon/AppIcon.vue'
+import LayoutPicker from '@/components/common/WindowManager/LayoutPicker.vue'
+import { useSnapStore } from '@/stores/snap'
+import { useProcess } from '@/system/context'
+import type { ResizeDir, SnapTarget } from '@/system/types'
+import { useWindowPointer } from '@/system/useWindowPointer'
 
-interface Props {
-    title?: string
-    initialWidth?: number
-    initialHeight?: number
-    initialX?: number
-    initialY?: number
-    minWidth?: number
-    minHeight?: number
-    zIndex?: number
-    isActive?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
-    title: 'Приложение',
-    initialWidth: 640,
-    initialHeight: 420,
-    initialX: 120,
-    initialY: 80,
-    minWidth: 320,
-    minHeight: 200,
-    zIndex: 10,
-    isActive: true
-})
-
-const emit = defineEmits<{
-    (e: 'close'): void
-    (e: 'minimize'): void
-    (e: 'focus'): void
-}>()
-
-type ResizeDir = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
 const resizeDirs: ResizeDir[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 
+const process = useProcess()
+const snap = useSnapStore()
+const { isInteracting, startDrag, startResize } = useWindowPointer(process)
+
+const style = computed(() => {
+    const { x, y, width, height } = process.rect
+    return {
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+        zIndex: process.zIndex,
+    }
+})
+
+// Фокус клавиатуры следует за фокусом окна
 const windowRef = ref<HTMLElement | null>(null)
-const isMaximized = ref(false)
+let lastFocused: HTMLElement | null = null
 
-// Текущие координаты и размеры окна
-const rect = reactive({
-    x: props.initialX,
-    y: props.initialY,
-    width: props.initialWidth,
-    height: props.initialHeight
-})
+const rememberFocus = (e: FocusEvent) => {
+    lastFocused = e.target as HTMLElement
+}
 
-// Сохранённые координаты до разворачивания на весь экран
-const prevRect = reactive({ ...rect })
+watch(
+    [() => process.isFocused, windowRef],
+    ([focused, el]) => {
+        if (!el) return
+        const active = document.activeElement as HTMLElement | null
 
-// Состояние перетаскивания и ресайза
-const action = reactive({
-    type: null as 'drag' | 'resize' | null,
-    dir: '' as ResizeDir | '',
-    startX: 0,
-    startY: 0,
-    startLeft: 0,
-    startTop: 0,
-    startWidth: 0,
-    startHeight: 0
-})
+        if (!focused) {
+            if (active && el.contains(active)) active.blur()
+        } else if (!el.contains(active)) {
+            const target = lastFocused && el.contains(lastFocused) ? lastFocused : el
+            target.focus({ preventScroll: true })
+        }
+    },
+    { flush: 'post' },
+)
 
-const TASKBAR_HEIGHT = 40 // Высота вашей нижней панели задач
+// Меню раскладок при наведении на кнопку «Развернуть»
+const flyoutOpen = ref(false)
+let flyoutTimer: ReturnType<typeof setTimeout> | undefined
 
-// Переключение режима «Развернуть / Восстановить»
+const setFlyout = (open: boolean) => {
+    clearTimeout(flyoutTimer)
+    flyoutTimer = setTimeout(() => (flyoutOpen.value = open), open ? 400 : 200)
+}
+const closeFlyout = () => {
+    clearTimeout(flyoutTimer)
+    flyoutOpen.value = false
+}
+const selectLayout = (target: SnapTarget) => {
+    closeFlyout()
+    snap.apply(process.pid, target)
+}
 const toggleMaximize = () => {
-    if (!isMaximized.value) {
-        Object.assign(prevRect, rect)
-        rect.x = 0
-        rect.y = 0
-        rect.width = window.innerWidth
-        rect.height = window.innerHeight - TASKBAR_HEIGHT
-        isMaximized.value = true
-    } else {
-        Object.assign(rect, prevRect)
-        isMaximized.value = false
-    }
+    closeFlyout()
+    process.toggleMaximize()
 }
 
-// Начало перетаскивания за шапку (без изменений)
-const startDrag = (e: PointerEvent) => {
-    if ((e.target as HTMLElement).closest('.win-controls')) return
-    emit('focus')
-
-    if (isMaximized.value) return
-
-    action.type = 'drag'
-    action.startX = e.clientX
-    action.startY = e.clientY
-    action.startLeft = rect.x
-    action.startTop = rect.y
-}
-
-// Начало изменения размера за любую из 8 зон
-const startResize = (dir: ResizeDir, e: PointerEvent) => {
-    e.stopPropagation()
-    e.preventDefault() // Запрещаем выделение текста при растягивании
-    emit('focus')
-    if (isMaximized.value) return
-
-    action.type = 'resize'
-    action.dir = dir
-    action.startX = e.clientX
-    action.startY = e.clientY
-    action.startLeft = rect.x
-    action.startTop = rect.y
-    action.startWidth = rect.width
-    action.startHeight = rect.height
-}
-
-const onPointerMove = (e: PointerEvent) => {
-    if (!action.type) return
-
-    // Защита от залипания: если кнопка мыши уже не зажата — сразу сбрасываем
-    if (e.buttons === 0) {
-        onPointerUp()
-        return
-    }
-
-    if (action.type === 'drag') {
-        const dx = e.clientX - action.startX
-        const dy = e.clientY - action.startY
-
-        const maxY = window.innerHeight - TASKBAR_HEIGHT - 32
-        rect.x = Math.max(-rect.width + 80, Math.min(window.innerWidth - 80, action.startLeft + dx))
-        rect.y = Math.max(0, Math.min(maxY, action.startTop + dy))
-    }
-
-    if (action.type === 'resize') {
-        const dx = e.clientX - action.startX
-        const dy = e.clientY - action.startY
-        const dir = action.dir
-
-        // Право
-        if (dir.includes('e')) {
-            rect.width = Math.max(props.minWidth, action.startWidth + dx)
-        }
-
-        // Низ
-        if (dir.includes('s')) {
-            const maxHeight = window.innerHeight - TASKBAR_HEIGHT - action.startTop
-            rect.height = Math.min(maxHeight, Math.max(props.minHeight, action.startHeight + dy))
-        }
-
-        // Лево (меняем ширину и сдвигаем X)
-        if (dir.includes('w')) {
-            const newWidth = Math.max(props.minWidth, action.startWidth - dx)
-            rect.x = action.startLeft + (action.startWidth - newWidth)
-            rect.width = newWidth
-        }
-
-        // Верх (меняем высоту и сдвигаем Y, не заходя выше 0)
-        if (dir.includes('n')) {
-            const clampedDy = Math.max(-action.startTop, dy)
-            const newHeight = Math.max(props.minHeight, action.startHeight - clampedDy)
-            rect.y = action.startTop + (action.startHeight - newHeight)
-            rect.height = newHeight
-        }
-    }
-}
-
-const onPointerUp = () => {
-    action.type = null
-    action.dir = ''
-}
-
-const onWindowResize = () => {
-    if (isMaximized.value) {
-        rect.width = window.innerWidth
-        rect.height = window.innerHeight - TASKBAR_HEIGHT
-    }
-}
-
-onMounted(() => {
-    document.addEventListener('pointermove', onPointerMove)
-    document.addEventListener('pointerup', onPointerUp)
-    window.addEventListener('blur', onPointerUp)
-    window.addEventListener('resize', onWindowResize)
-})
-
-onUnmounted(() => {
-    document.removeEventListener('pointermove', onPointerMove)
-    document.removeEventListener('pointerup', onPointerUp)
-    window.removeEventListener('blur', onPointerUp)
-    window.removeEventListener('resize', onWindowResize)
-})
+onBeforeUnmount(() => clearTimeout(flyoutTimer))
 </script>
 
 <template>
-    <div ref="windowRef" class="os-window" :class="{ 'is-maximized': isMaximized, 'is-active': isActive }" :style="{
-        left: `${rect.x}px`,
-        top: `${rect.y}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        zIndex: zIndex
-    }" @pointerdown="emit('focus')" @dragstart.prevent>
+    <div v-show="!process.minimized" ref="windowRef" class="os-window" tabindex="-1" role="dialog"
+        :aria-label="process.title" :style="style" :class="{
+            'is-maximized': process.isMaximized,
+            'is-snapped': !!process.placement,
+            'is-active': process.isFocused,
+            'is-interacting': isInteracting,
+        }" @pointerdown="process.focus()" @focusin="rememberFocus">
         <!-- 8 зон по периметру окна для изменения размера -->
-        <template v-if="!isMaximized">
+        <template v-if="!process.isMaximized">
             <div v-for="dir in resizeDirs" :key="dir" class="os-window__resizer" :class="`is-${dir}`"
-                @pointerdown="startResize(dir, $event)" />
+                @pointerdown.stop="startResize(dir, $event)" />
         </template>
 
         <!-- Шапка окна -->
-        <div class="os-window__header" @pointerdown="startDrag" @dblclick="toggleMaximize">
+        <div class="os-window__header" @pointerdown="startDrag" @dblclick="toggleMaximize" @dragstart.prevent>
             <div class="os-window__title">
-                <slot name="icon" />
-                <span>{{ title }}</span>
+                <slot name="icon">
+                    <AppIcon :app-id="process.appId" />
+                </slot>
+                <p>{{ process.title }}</p>
             </div>
 
-            <div class="win-controls">
-                <button class="win-btn" title="Свернуть" @click.stop="emit('minimize')">
+            <div class="win-controls" @dblclick.stop>
+                <button class="win-btn" title="Свернуть" @click.stop="process.minimize()">
                     <svg viewBox="0 0 12 12">
                         <rect y="5" width="10" height="1" x="1" fill="currentColor" />
                     </svg>
                 </button>
 
-                <button class="win-btn" :title="isMaximized ? 'Восстановить' : 'Развернуть'"
-                    @click.stop="toggleMaximize">
-                    <svg v-if="!isMaximized" viewBox="0 0 12 12">
-                        <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1" />
-                    </svg>
-                    <svg v-else viewBox="0 0 12 12">
-                        <path d="M3.5 3.5V1.5H10.5V8.5H8.5M1.5 3.5H8.5V10.5H1.5V3.5Z" fill="none" stroke="currentColor"
-                            stroke-width="1" />
-                    </svg>
-                </button>
+                <div class="win-maximize" @pointerenter="setFlyout(true)" @pointerleave="setFlyout(false)">
+                    <button class="win-btn" :aria-label="process.isMaximized ? 'Восстановить' : 'Развернуть'"
+                        @click.stop="toggleMaximize">
+                        <svg v-if="!process.isMaximized" viewBox="0 0 12 12">
+                            <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1" />
+                        </svg>
+                        <svg v-else viewBox="0 0 12 12">
+                            <path d="M3.5 3.5V1.5H10.5V8.5H8.5M1.5 3.5H8.5V10.5H1.5V3.5Z" fill="none" stroke="currentColor"
+                                stroke-width="1" />
+                        </svg>
+                    </button>
+                    <LayoutPicker v-if="flyoutOpen" class="win-maximize__flyout" @pointerdown.stop
+                        @select="selectLayout" />
+                </div>
 
-                <button class="win-btn win-btn--close" title="Закрыть" @click.stop="emit('close')">
+                <button class="win-btn win-btn--close" title="Закрыть" @click.stop="process.close()">
                     <svg viewBox="0 0 12 12">
                         <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.2" />
                     </svg>
@@ -242,12 +134,14 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .os-window {
-    position: fixed;
+    position: absolute;
     display: flex;
+    outline: none;
+    border-radius: 8px;
+    transition: left 0.18s ease-out, top 0.18s ease-out, width 0.18s ease-out, height 0.18s ease-out;
     flex-direction: column;
     background-color: #1f1f1f;
     border: 1px solid #383838;
-    border-radius: 8px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     color: #ffffff;
 
@@ -256,8 +150,15 @@ onUnmounted(() => {
         box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
     }
 
-    &.is-maximized {
+    &.is-interacting {
+        transition: none;
+    }
+
+    &.is-snapped {
         border-radius: 0;
+    }
+
+    &.is-maximized {
         border: none;
     }
 
@@ -265,16 +166,18 @@ onUnmounted(() => {
         height: 32px;
         min-height: 32px;
         background-color: #2b2b2b;
-        border-radius: 7px 7px 0 0;
+        
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding-left: 12px;
         user-select: none;
         cursor: default;
+        touch-action: none;
+        border-radius: 7px 7px 0 0;
     }
 
-    &.is-maximized &__header {
+    &.is-snapped &__header {
         border-radius: 0;
     }
 
@@ -298,7 +201,7 @@ onUnmounted(() => {
         border-radius: 0 0 7px 7px;
     }
 
-    &.is-maximized &__body {
+    &.is-snapped &__body {
         border-radius: 0;
     }
 
@@ -307,6 +210,7 @@ onUnmounted(() => {
         position: absolute;
         z-index: 5;
         user-select: none;
+        touch-action: none;
 
         &.is-n {
             top: -4px;
@@ -416,7 +320,25 @@ onUnmounted(() => {
     }
 }
 
-.is-maximized .win-btn--close {
+.is-snapped .win-btn--close {
     border-top-right-radius: 0;
+}
+
+.win-maximize {
+    position: relative;
+    display: flex;
+
+    &__flyout {
+        position: absolute;
+        top: 100%;
+        right: -46px;
+        z-index: 10;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .os-window {
+        transition: none;
+    }
 }
 </style>

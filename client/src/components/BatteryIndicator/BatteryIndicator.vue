@@ -76,8 +76,8 @@ onUnmounted(() => {
             </svg>
 
 
-            <svg v-else-if="batteryState === '1'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '1'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm0-2H17.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H4Q3.58,8 3.29,8.29T3,9v6q0,0.42 0.29,0.71T4,16Zm17.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5ZM3,16q0,0 0-0.29T3,15V9Q3,8.57 3,8.29T3,8T3,8.29T3,9v6q0,0.42 0,0.71T3,16Z" />
             </svg>
@@ -87,30 +87,33 @@ onUnmounted(() => {
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm0-2H17.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H4Q3.58,8 3.29,8.29T3,9v6q0,0.42 0.29,0.71T4,16Zm17.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5ZM4,15V9H6v6H4Z" />
             </svg>
 
-            <svg v-else-if="batteryState === '3'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '3'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm4-2h9.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H8v8Zm13.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>
-            <svg v-else-if="batteryState === '4'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '4'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm6-2h7.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H10v8Zm11.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>
-            <svg v-else-if="batteryState === '5'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px"
-                fill="#e3e3e3">
+            <svg v-else-if="batteryState === '5'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm8-2h5.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H12v8Zm9.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>
-            <svg v-else-if="batteryState === '6'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '6'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm10-2h3.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H14v8Zm7.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>
-            <svg v-else-if="batteryState === '7'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '7'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm12-2h1.5q0.43,0 0.71-0.29T18.5,15V9q0-0.43-0.29-0.71T17.5,8H16v8Zm5.5-1.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>
-            <svg v-else-if="batteryState === '8'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+            <svg v-else-if="batteryState === '8'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px"
+                width="24px" fill="#e3e3e3">
                 <path
                     d="M4,18q-1.25,0-2.13-0.88T1,15V9Q1,7.75 1.88,6.88T4,6H17.5q1.25,0 2.13,0.88T20.5,9v6q0,1.25-0.88,2.13T17.5,18H4Zm17.5-3.5v-5H22q0.43,0 0.71,0.29T23,10.5v3q0,0.42-0.29,0.71T22,14.5H21.5Z" />
             </svg>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WindowFrame from '@/components/common/WindowFrame/WindowFrame.vue';
+import WindowManager from '@/components/common/WindowManager/WindowManager.vue';
 import Panel from './components/Panel.vue';
 
 
@@ -8,21 +8,23 @@ import Panel from './components/Panel.vue';
 </script>
 
 <template>
-    <div>
-        <WindowFrame />
-        <div class="desktop fs">
-            <div class="workspace"></div>
-            <Panel />
+    <div class="desktop fs col">
+        <div class="workspace">
+            <WindowManager />
         </div>
+        <Panel />
     </div>
 </template>
 
 <style lang="scss" scoped>
-.desktop {}
+.desktop {
+    overflow: hidden;
+}
 
 .workspace {
-    width: 100%;
-    height: calc(100% - 40px);
+    position: relative;
+    flex: 1;
+    min-height: 0;
     background-image: url('https://images.wallpaperscraft.ru/image/single/nochnoj_gorod_vid_sverhu_noch_117531_3840x2160.jpg');
     background-size: cover;
     background-repeat: no-repeat;

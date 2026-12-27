@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { auth } from '@/api/api'
 
 const router = useRouter()
 const login = ref('')
 const password = ref('')
 
-const handleSubmit = () => {
-  router.push('/desktop')
+const handleSubmit = async () => {
+    try {
+        await auth.login(login.value, password.value)
+        console.log('Login successful')
+        router.push('/desktop')
+    } catch (error) {
+        console.error('Login failed', error)
+    }
 }
 
 const date = ref(Date.now())

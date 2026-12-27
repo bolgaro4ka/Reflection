@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import BatteryIndicator from '@/components/BatteryIndicator.vue/BatteryIndicator.vue'
+import BatteryIndicator from '@/components/BatteryIndicator/BatteryIndicator.vue'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import StartMenu from './Start/StartMenu.vue'
+import Taskbar from './Taskbar.vue'
+import { useProcessStore } from '@/stores/processes'
+import EqualizerPanel from '@/components/Equalizer/EqualizerPanel.vue'
+
+const processes = useProcessStore()
 
 const date = ref(Date.now())
 let timer: ReturnType<typeof setInterval>
@@ -80,8 +85,10 @@ onUnmounted(() => {
                         <path d="M8,19V5l11,7L8,19Zm2-7Zm0,3.35L15.25,12L10,8.65v6.7Z" />
                     </svg>
                 </button>
+                <Taskbar />
             </div>
             <div class="right__part">
+                <EqualizerPanel />
                 <BatteryIndicator style="margin-right: 10px;" />
                 <div class="datetime">
                     <p class="time">{{ formattedDate[1] }}</p>
@@ -94,13 +101,16 @@ onUnmounted(() => {
                             d="M4,19V17H6V10Q6,7.93 7.25,6.31T10.5,4.2V3.5q0-0.63 0.44-1.06T12,2t1.06,0.44T13.5,3.5V4.2q2,0.5 3.25,2.11T18,10v7h2v2H4Zm8-7.5ZM12,22q-0.82,0-1.41-0.59T10,20h4q0,0.82-0.59,1.41T12,22ZM8,17h8V10q0-1.65-1.17-2.82T12,6T9.18,7.18T8,10v7Z" />
                     </svg>
                 </button>
-                <button class="close__all"></button>
+                <button class="close__all" aria-label="Показать рабочий стол"
+                    @click="processes.toggleShowDesktop()"></button>
             </div>
         </div>
 
         <!-- Оборачиваем StartMenu в div с ref, чтобы гарантированно отследить клики внутри -->
         <div ref="startMenuWrapperRef">
-            <StartMenu v-show="isOpenStartMenu" />
+            <Suspense>
+                <StartMenu v-show="isOpenStartMenu" @launch="isOpenStartMenu = false" />
+            </Suspense>
         </div>
     </div>
 </template>
@@ -114,6 +124,11 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
+    .left__part {
+        flex: 1;
+        min-width: 0;
+    }
 
     .right__part,
     .left__part {
