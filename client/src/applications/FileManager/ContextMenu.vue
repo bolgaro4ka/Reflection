@@ -65,9 +65,8 @@ function run(item: MenuItem) {
                     :disabled="item.disabled"
                     @click="run(item)"
                 >
-                    <span class="ctx__icon">{{ item.icon ?? '' }}</span>
-                    <span class="ctx__label">{{ item.label }}</span>
-                    <span v-if="item.shortcut" class="ctx__shortcut">{{ item.shortcut }}</span>
+                    <p class="ctx__label">{{ item.label }}</p>
+                    <p v-if="item.shortcut" class="ctx__shortcut">{{ item.shortcut }}</p>
                 </button>
             </template>
         </div>

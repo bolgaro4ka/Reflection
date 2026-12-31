@@ -15,16 +15,8 @@ const icon = computed(() => {
 </script>
 
 <template>
-    <span class="fi" aria-hidden="true">{{ icon }}</span>
+    <div aria-hidden="true" v-html="icon" style="width: 16px; height: 16px;"></div>
 </template>
 
 <style scoped>
-.fi {
-    display: inline-block;
-    width: 1.3em;
-    text-align: center;
-    font-size: 1.15em;
-    line-height: 1;
-    flex-shrink: 0;
-}
 </style>
