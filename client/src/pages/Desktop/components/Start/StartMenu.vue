@@ -19,10 +19,12 @@ const username = (await auth.me()).user.username
 <template>
     <div class="start__menu">
         <div class="start__apps">
-            <button v-for="app in APPS" :key="app.id" type="button" class="start__app" @click="launch(app.id)">
-                <AppIcon :app-id="app.id" :size="32" />
-                <span>{{ app.title }}</span>
-            </button>
+            <template v-for="app in APPS">
+                <button v-if="!app?.hidden" type="button" class="start__app" @click="launch(app.id)" :key="app.id">
+                    <AppIcon :app-id="app.id" :size="32" />
+                    <span>{{ app.title }}</span>
+                </button>
+            </template>
         </div>
         <div class="actions">
             <div class="user__info">

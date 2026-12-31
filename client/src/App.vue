@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import DialogHost from './components/common/Dialog/DialogHost.vue'
 
 const isFullscreen = ref(false)
 
@@ -90,6 +91,8 @@ const handleBeforeUnload = (e: BeforeUnloadEvent) => {
     e.returnValue = ''
 }
 
+
+
 onMounted(() => {
     window.addEventListener('keydown', handleKeyDown, { capture: true })
     document.addEventListener('fullscreenchange', handleFullscreenChange)
@@ -101,11 +104,14 @@ onUnmounted(() => {
     document.removeEventListener('fullscreenchange', handleFullscreenChange)
     window.removeEventListener('beforeunload', handleBeforeUnload)
 })
+
+
 </script>
 
 <template>
-
+    
     <RouterView />
+    <DialogHost />
 
 </template>
 

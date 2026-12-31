@@ -4,14 +4,12 @@ import type { Size } from '@/system/types'
 export interface AppDefinition {
   id: string
   title: string
-  /** path для SVG 24x24 */
   icon: string
-  /** Корнем компонента должен быть WindowFrame */
   component: Component
   size: Size
   minSize?: Size
-  /** Повторный запуск фокусирует уже открытое окно */
   singleInstance?: boolean
+  hidden?: boolean
 }
 
 const lazy = (loader: Parameters<typeof defineAsyncComponent>[0]) =>
@@ -24,6 +22,23 @@ export const APPS: AppDefinition[] = [
     icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M3,18V16H15v2H3Zm0-5V11H21v2H3ZM3,8V6H21V8H3Z"/></svg>',
     component: lazy(() => import('./Notepad/Notepad.vue')),
     size: { width: 640, height: 420 },
+  },
+  {
+    id: 'media-viewer',
+    title: 'Просмотр медиа',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M4,20V4h16v16H4Zm2-2h12V6H6v12Zm2-2v-8l6,4l-6,4Z"/></svg>',
+    component: lazy(() => import('./MediaViewer/MediaViewer.vue')),
+    size: { width: 800, height: 600 },
+    minSize: { width: 400, height: 300 },
+    hidden: true,
+  },
+  {
+    id: 'explorer',
+    title: 'Проводник',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4Zm0-2H20V8H4V18Z"/></svg>',
+    component: lazy(() => import('./FileManager/FileManager.vue')),
+    size: { width: 900, height: 560 },
+    minSize: { width: 500, height: 320 },
   },
   {
     id: 'system-info',
