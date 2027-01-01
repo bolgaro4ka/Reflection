@@ -9,28 +9,33 @@ import { classify } from './fileKind'
  *   остальное             → скачать браузером
  */
 export async function openFile(path: string, scope: Scope, name: string) {
-    const processes = useProcessStore()
+  const processes = useProcessStore()
 
-    if (/\.(html?|xhtml|mhtml|pdf|svg)$/i.test(name)) {
-        processes.launch('browser', { props: { path, scope, request: Date.now() } })
-        return
-    }
+  if (/\.(html?|xhtml|mhtml|pdf|svg)$/i.test(name)) {
+    processes.launch('browser', { props: { path, scope, request: Date.now() } })
+    return
+  }
 
-    const kind = classify(name, false)
+  if (/\.(exe|msi|bat)$/i.test(name)) {
+    processes.launch('streamer', { props: { path, scope } })
+    return
+  }
 
-    if (kind === 'image' || kind === 'audio' || kind === 'video') {
-        processes.launch('media-viewer', { props: { path, scope } })
-        return
-    }
-    if (kind === 'text') {
-        processes.launch('notepad', { props: { path, scope } })
-        return
-    }
+  const kind = classify(name, false)
 
-    await files.download(path, scope)
+  if (kind === 'image' || kind === 'audio' || kind === 'video') {
+    processes.launch('media-viewer', { props: { path, scope } })
+    return
+  }
+  if (kind === 'text') {
+    processes.launch('notepad', { props: { path, scope } })
+    return
+  }
+
+  await files.download(path, scope)
 }
 
 /** Запуск приложения с произвольными пропсами */
 export function launchApp(appId: string, props?: Record<string, unknown>) {
-    return useProcessStore().launch(appId, props ? { props } : {})
+  return useProcessStore().launch(appId, props ? { props } : {})
 }

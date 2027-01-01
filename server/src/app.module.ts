@@ -24,6 +24,7 @@ import { TerminalService } from './terminal/terminal.service.js';
 import { User } from './users/user.entity.js';
 import { UsersController } from './users/users.controller.js';
 import { UsersService } from './users/users.service.js';
+import { StreamGateway } from './stream/stream.gateway.js';
 
 // база лежит в папке, закрытой для обычных пользователей сервера
 const dbDir = join(config.dataDir, 'db');
@@ -46,7 +47,7 @@ mkdirSync(dbDir, { recursive: true, mode: 0o700 });
   ],
   providers: [
     AppService, TokenService, UsersService, AccountsService, AgentService, FsContextService, SettingsService,
-    TerminalService, TerminalGateway, BrowserGateway,
+    TerminalService, TerminalGateway, BrowserGateway, StreamGateway,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
