@@ -10,6 +10,7 @@ import { AppService } from './app.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { TokenService } from './auth/token.service.js';
+import { BrowserGateway } from './browser/browser.gateway.js';
 import { config } from './config.js';
 import { AgentService } from './files/agent.service.js';
 import { FsContextService } from './files/context.service.js';
@@ -45,7 +46,7 @@ mkdirSync(dbDir, { recursive: true, mode: 0o700 });
   ],
   providers: [
     AppService, TokenService, UsersService, AccountsService, AgentService, FsContextService, SettingsService,
-    TerminalService, TerminalGateway,
+    TerminalService, TerminalGateway, BrowserGateway,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })

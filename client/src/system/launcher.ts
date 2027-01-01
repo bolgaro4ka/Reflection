@@ -10,6 +10,12 @@ import { classify } from './fileKind'
  */
 export async function openFile(path: string, scope: Scope, name: string) {
     const processes = useProcessStore()
+
+    if (/\.(html?|xhtml|mhtml|pdf|svg)$/i.test(name)) {
+        processes.launch('browser', { props: { path, scope, request: Date.now() } })
+        return
+    }
+
     const kind = classify(name, false)
 
     if (kind === 'image' || kind === 'audio' || kind === 'video') {

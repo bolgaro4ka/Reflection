@@ -70,6 +70,14 @@ export const APPS: AppDefinition[] = [
     component: lazy(() => import('./EBrowser/EBrowserApp.vue')),
     size: { width: 640, height: 420 },
     singleInstance: false,
+  },
+  {
+    id: 'browser',
+    title: 'Browser',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4Zm0-2H20V8H4V18Z"/></svg>',
+    component: lazy(() => import('./Browser/Browser.vue')),
+    size: { width: 640, height: 420 },
+    singleInstance: false,
   }
 ]
 
